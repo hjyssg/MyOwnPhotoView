@@ -1,0 +1,79 @@
+<Window x:Class="MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="PhotoExplorerX" Width="1280" Height="820" MinWidth="740" MinHeight="480" Background="#111315" Foreground="#F2F4F5" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" WindowStartupLocation="CenterScreen" PreviewKeyDown="Keys">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#F3F5F7"/><Setter Property="Background" Value="#24282C"/>
+   <Setter Property="Padding" Value="13,8"/><Setter Property="Margin" Value="3"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Face" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#3B494B"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+  <DockPanel Margin="20,15,14,6">
+   <DockPanel DockPanel.Dock="Top" Margin="4,0,9,14">
+    <TextBlock Text="PhotoExplorerX" FontWeight="SemiBold" Foreground="#97E6CB" FontSize="23" VerticalAlignment="Center" Margin="0,0,24,0"/>
+    <Button Content="←" ToolTip="后退" Click="Back"/><Button Content="↑" ToolTip="上一级" Click="Up"/>
+    <Button DockPanel.Dock="Right" Content="↻" ToolTip="刷新 (F5)" Click="Refresh"/>
+    <Slider DockPanel.Dock="Right" Width="102" Minimum="142" Maximum="340" Value="214" VerticalAlignment="Center" Margin="16,0" x:Name="SizeBar"/>
+    <ScrollViewer x:Name="Trail" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="12,0">
+     <StackPanel x:Name="Crumbs" Orientation="Horizontal"/>
+    </ScrollViewer>
+   </DockPanel>
+   <DockPanel DockPanel.Dock="Bottom" Margin="6,9,12,6" TextBlock.Foreground="#A3AEB3" TextBlock.FontSize="12">
+    <TextBlock DockPanel.Dock="Right" Text="← →  切换     空格  暂停     F11  全屏     Esc  返回"/>
+    <TextBlock x:Name="Status" TextTrimming="CharacterEllipsis"/>
+   </DockPanel>
+   <ListBox x:Name="Wall" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.CacheLength="0.4">
+    <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+     <Setter Property="Focusable" Value="False"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter>
+    </Style></ListBox.ItemContainerStyle>
+    <ListBox.ItemTemplate><DataTemplate>
+     <ItemsControl ItemsSource="{Binding}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate><DataTemplate>
+       <Button Click="Open" Padding="4" Margin="1" Background="Transparent" ToolTip="{Binding Name}" Width="{Binding TileWidth,RelativeSource={RelativeSource AncestorType=Window}}">
+        <StackPanel>
+         <Grid Height="{Binding TileHeight,RelativeSource={RelativeSource AncestorType=Window}}" Background="#20252A" ClipToBounds="True">
+          <TextBlock Text="{Binding Mark}" Foreground="#809197" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Image Stretch="UniformToFill" Loaded="StartThumb" Unloaded="StopThumb" DataContextChanged="ChangeThumb"/>
+          <Border Visibility="{Binding TagVisible}" Background="#CF13191D" CornerRadius="4" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="7" Padding="0,3">
+           <TextBlock Text="{Binding Mark}" FontSize="12" Foreground="#DEFAF0"/>
+          </Border>
+         </Grid>
+         <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="13" Margin="2,6,2,8"/>
+        </StackPanel>
+       </Button>
+      </DataTemplate></ItemsControl.ItemTemplate>
+     </ItemsControl>
+    </DataTemplate></ListBox.ItemTemplate>
+   </ListBox>
+  </DockPanel>
+  <Grid x:Name="Viewer" Visibility="Collapsed" Background="#080909" PreviewMouseWheel="Wheel">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <DockPanel Margin="12,8">
+    <Button Content="‹  返回" Click="ExitView"/>
+    <Button Content="全屏" DockPanel.Dock="Right" Click="Full"/>
+    <Button Content="旋转" DockPanel.Dock="Right" Click="Rotate"/>
+    <TextBlock x:Name="Caption" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+   </DockPanel>
+   <Grid Grid.Row="1" x:Name="Stage" ClipToBounds="True" Background="Transparent" MouseLeftButtonDown="Down" MouseMove="Drag" MouseLeftButtonUp="Release">
+    <Image x:Name="Still" Stretch="Uniform" RenderTransformOrigin="0.5,0.5"/>
+    <Grid x:Name="Player"/>
+    <TextBlock x:Name="Hint" Background="#B0000000" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+   </Grid>
+   <Button Grid.Row="1" Content="‹" FontSize="26" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity=".72" Click="Prev"/>
+   <Button Grid.Row="1" Content="›" FontSize="26" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity=".72" Click="Next"/>
+   <DockPanel Grid.Row="2" x:Name="Controls" Margin="12,8">
+    <Button x:Name="Play" Content="暂停" Click="Toggle"/>
+    <Button x:Name="Audio" DockPanel.Dock="Right" Content="静音" Click="Mute"/>
+    <TextBlock x:Name="Clock" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+    <Slider x:Name="Seek" Margin="14,0" VerticalAlignment="Center" IsMoveToPointEnabled="True"/>
+   </DockPanel>
+  </Grid>
+ </Grid>
+</Window>

@@ -1,3 +1,11 @@
+# PhotoExplorerX
+
+Windows 本地照片和视频浏览器。保留文件夹层级，自动挑选封面，按文件名连续浏览照片与视频。
+
+进入 [desktop](desktop/README.md) 运行 `build.cmd`，然后打开 `out\PhotoExplorerX.exe`。桌面版无需启动网页服务。下方保留旧版网页项目说明。
+
+---
+
 # Local Smart Gallery (支持视频版)
 
 ## 📖 项目简介 (Project Overview)
